@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Truth or Dare Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 40px; background: #f9f9f9; }
+    h1 { font-size: 32px; }
+    button { padding: 12px 24px; font-size: 18px; margin: 10px; cursor: pointer; border-radius: 12px; border: none; }
+    button:hover { opacity: 0.9; }
+    #result { margin-top: 30px; font-size: 22px; font-weight: bold; }
+    #menu { margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <h1>🎲 Truth or Dare 🎲</h1>
+
+  <!-- Step 1: Choose -->
+  <div id="menu">
+    <p>Choose one:</p>
+    <button style="background:#4CAF50;color:white;" onclick="ask('truth')">Truth</button>
+    <button style="background:#E91E63;color:white;" onclick="ask('dare')">Dare</button>
+  </div>
+
+  <!-- Step 2: Show Result -->
+  <div id="question" style="display:none;">
+    <p id="result"></p>
+    <button style="background:#2196F3;color:white;" onclick="backToMenu()">🔄 Choose Again</button>
+  </div>
+
+  <script>
+    // 50 Truths
+    const truths = [
+      // Funny
+      "What is the silliest thing you’ve ever done in public?",
+      "Have you ever farted loudly in class?",
+      "What is the weirdest nickname someone gave you?",
+      "What is the most useless talent you have?",
+      "Have you ever laughed at the wrong moment?",
+      "What’s the dumbest lie you’ve told and got caught?",
+      "Have you ever walked into a glass door?",
+      "What is the strangest dream you ever had?",
+      "Have you ever worn mismatched socks and didn’t notice?",
+      "What’s the weirdest food combination you secretly love?",
+
+      // Emotional
+      "Who do you miss the most right now?",
+      "What is the most precious memory of your childhood?",
+      "When was the last time you cried and why?",
+      "Who has had the biggest impact on your life?",
+      "Do you believe in second chances?",
+      "What’s your biggest insecurity?",
+      "What’s the kindest thing someone has done for you?",
+      "Have you ever lost a friend you still think about?",
+      "What is your biggest regret so far?",
+      "When was the last time you felt truly happy?",
+
+      // Naughty
+      "Have you ever had a crush on your teacher?",
+      "Who is the last person you stalked on social media?",
+      "Have you ever had a secret relationship?",
+      "Have you ever kissed someone and regretted it?",
+      "What’s the craziest thing you’ve done to impress a crush?",
+      "Have you ever sent a flirty text to the wrong person?",
+      "What’s your guilty pleasure?",
+      "Have you ever lied about being busy just to avoid someone?",
+      "What’s the most romantic thing you’ve ever imagined?",
+      "Have you ever fallen for your best friend?",
+
+      // Romantic
+      "Who was your first crush?",
+      "What qualities do you like in your crush/partner?",
+      "What’s your dream date?",
+      "Do you believe in love at first sight?",
+      "What song reminds you of someone special?",
+      "Would you rather have true love or lots of money?",
+      "What’s the most romantic movie you’ve watched?",
+      "Have you ever written a love letter?",
+      "Do you believe in soulmates?",
+      "What’s the sweetest thing someone has said to you?",
+      "What is the best compliment you’ve ever received?",
+      "What would you do if your crush confessed to you?",
+      "Have you ever fallen in love?",
+      "What’s your idea of a perfect relationship?",
+      "Do you like surprises in love?",
+      "Who is your celebrity crush?",
+      "Have you ever had a dream about your crush?",
+      "What is your favorite romantic memory?",
+      "Would you propose to someone you love?"
+    ];
+
+    // 50 Dares
+    const dares = [
+      // Funny
+      "Talk in a cartoon voice for the next 2 rounds.",
+      "Pretend to be a baby for 1 minute.",
+      "Dance like a chicken for 30 seconds.",
+      "Try to lick your elbow.",
+      "Wear socks on your hands for the next 5 minutes.",
+      "Talk without moving your lips until your next turn.",
+      "Do your best impression of your teacher.",
+      "Sing everything you say for the next 2 minutes.",
+      "Act like a dog until your next turn.",
+      "Spin around 10 times and walk in a straight line.",
+
+      // Emotional
+      "Give a genuine compliment to the person on your left.",
+      "Tell everyone one thing you admire about them.",
+      "Call a friend and say you miss them.",
+      "Share one of your happiest memories.",
+      "Tell your parents you love them (send a message).",
+      "Thank someone in the group for something they did for you.",
+      "Admit one of your fears.",
+      "Hug someone in the group.",
+      "Say something positive about yourself.",
+      "Share one lesson life has taught you.",
+
+      // Naughty
+      "Send a random emoji to your crush.",
+      "Say the name of your secret crush out loud.",
+      "Let someone in the group check your last 3 Google searches.",
+      "Do an impression of your crush.",
+      "Whisper something funny in the ear of the person next to you.",
+      "Text a funny joke to your crush.",
+      "Act like you’re on a romantic date for 30 seconds.",
+      "Let the group come up with a flirty message for you to send.",
+      "Blow a flying kiss to everyone in the group.",
+      "Say 'I love you' to a random contact in your phone.",
+
+      // Romantic
+      "Write a short love poem in 1 minute.",
+      "Hold hands with the person on your right for 1 minute.",
+      "Look into someone’s eyes without laughing for 30 seconds.",
+      "Give a cheeky compliment to your crush/partner.",
+      "Pretend to propose to someone in the group.",
+      "Say 3 romantic things you’d do on a date.",
+      "Sing a romantic song for 30 seconds.",
+      "Describe your dream partner.",
+      "Say 'I miss you' to someone you really miss.",
+      "Give a flying kiss to someone in the group.",
+      "Tell someone they look cute today.",
+      "Say 'I love you' in 3 different languages.",
+      "Describe your perfect wedding.",
+      "Tell someone why they are special.",
+      "Hold an imaginary phone call with your crush for 1 minute.",
+      "Say something sweet about the person you like.",
+      "Smile at someone for 20 seconds straight.",
+      "Act like you are on your first date.",
+      "Describe your ideal honeymoon destination.",
+      "Say the cheesiest pick-up line you know."
+    ];
+
+    // Functions
+    function ask(type) {
+      let list = type === 'truth' ? truths : dares;
+      let question = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("result").innerText = question;
+
+      // Hide menu, show question
+      document.getElementById("menu").style.display = "none";
+      document.getElementById("question").style.display = "block";
+    }
+
+    function backToMenu() {
+      document.getElementById("menu").style.display = "block";
+      document.getElementById("question").style.display = "none";
+    }
+  </script>
+</body>
+</html>
